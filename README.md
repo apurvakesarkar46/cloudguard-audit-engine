@@ -1,64 +1,158 @@
-# CloudGuard Audit — Automated Cloud Security Audit Engine
+# CloudGuard Audit – Automated Cloud Security Audit Engine
 
-A defensive, deterministic, full-stack cloud configuration security audit engine built with **FastAPI**, **SQLAlchemy**, **React**, **TypeScript**, and **Vite**.
+**A Full-Stack, Multi-Cloud Security Configuration Auditing Platform**
 
+CloudGuard Audit is a defensive and deterministic cloud security auditing engine designed to identify misconfigurations across AWS, Microsoft Azure, and Google Cloud Platform (GCP).
 
+Built with **FastAPI, Python, SQLAlchemy, React, TypeScript, and Vite**, it analyzes cloud configuration snapshots, detects security risks, tracks changes between audits, and generates actionable security reports.
 
-## Key Capabilities
+---
 
-- **Authenticated Workspace (Login & Registration):** Full-stack authentication with scrypt salted password hashing, HS256 JWT tokens (Bearer header + HttpOnly cookie), server-side token revocation on logout, brute-force rate limiting, password strength policy enforcement, and per-user audit isolation.
-- **Safe Snapshot Ingestion (Default Mode):** Upload `.json`, `.yaml`, or `.yml` snapshots up to 5 MB (parsed safely with `yaml.safe_load`, strict schema validation, and resource count limits). No live cloud account or secrets required.
-- **18 Deterministic Detection Rules:** Covers Storage (`STOR-001`–`005`), IAM (`IAM-001`–`005`), Network (`NET-001`–`004`), Data (`DATA-001`–`002`), Compute (`COMP-001`), and Logging (`LOG-001`). Missing fields are explicitly recorded as `not_evaluated` — never silently treated as secure.
-- **Scan History & Fingerprint Comparison:** Persistent audit history with deterministic `SHA-256(rule_id:provider:resource_id)` fingerprints to compare baseline vs. current scans (`new`, `resolved`, `unchanged`).
-- **Actionable Reports:** Download audits as machine-readable **JSON**, formula-safe **CSV**, or XSS-escaped standalone **HTML** executive reports.
-- **Read-Only Multi-Cloud Architecture:** Modular provider adapters for AWS, Azure, and Google Cloud. Live connectors are disabled by default and truthfully report their unconfigured status until official SDKs and read-only credentials are configured.
+## 🚀 Key Features
 
-## Quick Start (Windows PowerShell)
+- **Authentication & User Management:** Secure login and registration, scrypt password hashing, JWT authentication, logout token revocation, and per-user audit isolation.
+- **Safe Snapshot Upload:** Supports JSON, YAML, and YML files up to 5 MB with schema validation and safe parsing.
+- **18 Deterministic Detection Rules:** Identifies security issues across storage, IAM, networking, databases, compute, and logging.
+- **Multi-Cloud Support:** Analyzes AWS, Azure, and GCP configuration snapshots.
+- **Audit History & Comparison:** Tracks previous scans and compares findings using SHA-256 fingerprints to identify new, resolved, and unchanged issues.
+- **Actionable Security Reports:** Exports audit results in JSON, CSV, and standalone HTML formats.
+- **Risk Analysis:** Highlights security misconfigurations and provides remediation guidance.
+- **Read-Only Architecture:** Live cloud connectors are disabled by default. The platform supports safe offline snapshot-based auditing.
 
-### 1. Backend Setup
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend | Python, FastAPI |
+| Database | SQLAlchemy, SQLite |
+| Authentication | JWT, scrypt |
+| Data Formats | JSON, YAML |
+| Testing | Pytest, Ruff |
+| Deployment | Docker, Docker Compose |
+
+## 📂 Project Structure
+
+Explore the source code and project resources:
+
+| Component | Description | Link |
+|---|---|---|
+| 🎨 Frontend | React dashboard and user interface | [View Frontend](./frontend/) |
+| ⚙️ Backend | FastAPI APIs and security audit engine | [View Backend](./backend/) |
+| ☁️ Sample Data | AWS, Azure, and GCP demo snapshots | [View Sample Data](./sample_data/) |
+| 📚 Documentation | Architecture, security model, API and detection rules | [View Documentation](./docs/) |
+
+### Direct Source Code Links
+
+- [Frontend Source Code](https://github.com/apurvakesarkar46/cloudguard-audit-engine/tree/main/frontend)
+- [Backend Source Code](https://github.com/apurvakesarkar46/cloudguard-audit-engine/tree/main/backend)
+- [Sample Cloud Snapshots](https://github.com/apurvakesarkar46/cloudguard-audit-engine/tree/main/sample_data)
+- [Project Documentation](https://github.com/apurvakesarkar46/cloudguard-audit-engine/tree/main/docs)
+
+## ⚙️ Installation & Setup
+
+### Prerequisites
+
+- Python 3.11+
+- Node.js and npm
+- Git
+
+### 1. Clone the Repository
+
+```powershell
+git clone https://github.com/apurvakesarkar46/cloudguard-audit-engine.git
+cd cloudguard-audit-engine
+```
+
+### 2. Backend Setup
 
 ```powershell
 cd backend
+
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+
 Copy-Item ..\.env.example .\.env
-uvicorn app.main:app --reload --port 8000
+
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
-API docs available at: `http://127.0.0.1:8000/docs`
+**Backend API:** http://127.0.0.1:8000
 
-### 2. Frontend Setup (new terminal)
+**API Documentation:** http://127.0.0.1:8000/docs
+
+### 3. Frontend Setup
+
+Open a new terminal:
 
 ```powershell
 cd frontend
+
 npm install
 npm run dev
 ```
 
-Open: `http://localhost:5173`
+**Frontend:** http://localhost:5173
 
-> **Local Demo Credentials (when `DEMO_MODE=true`):**
-> - Email: `analyst@cloudguard.dev`
-> - Password: `CloudGuard!2026`
->
-> Disable `DEMO_MODE=false` and configure a strong `JWT_SECRET_KEY` before any public deployment.
+### 4. Docker Setup (Optional)
 
-### 3. Docker Compose (Full Stack)
+From the project root:
 
 ```powershell
 docker compose up --build
 ```
 
-- Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:8000/api/health`
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000/api/health
 
-## Running Tests & Lint
+## 🔐 Demo Login
+
+When `DEMO_MODE=true`, use the following local demo credentials:
+
+| Field | Value |
+|---|---|
+| Email | `analyst@cloudguard.dev` |
+| Password | `CloudGuard!2026` |
+
+**Security Note:** Disable demo mode and configure a strong, persistent `JWT_SECRET_KEY` before public deployment. Never commit `.env` files or real credentials.
+
+## ☁️ Bundled Demo Snapshots
+
+CloudGuard includes synthetic cloud configuration fixtures for testing without connecting to real cloud accounts.
+
+| Snapshot | Provider | Purpose |
+|---|---|---|
+| `aws_sample.json` | AWS | Misconfigured AWS resources and security findings |
+| `aws_hardened_v2.yaml` | AWS | Partially remediated configuration for scan comparison |
+| `azure_sample.json` | Azure | Azure storage, networking, SQL, identity, and monitoring |
+| `gcp_sample.json` | GCP | GCP storage, firewall, compute, and audit logging |
+| `clean_sample.json` | Generic | Hardened baseline for zero-finding validation |
+
+## 🛡️ Security Detection Coverage
+
+The engine includes 18 deterministic rules across six security categories.
+
+| Category | Rule IDs | Coverage |
+|---|---|---|
+| Storage | STOR-001 to STOR-005 | Public access, encryption, and storage security |
+| IAM | IAM-001 to IAM-005 | Excessive permissions and identity risks |
+| Network | NET-001 to NET-004 | Exposed ports and network configuration |
+| Data | DATA-001 to DATA-002 | Database security |
+| Compute | COMP-001 | Compute instance security |
+| Logging | LOG-001 | Audit logging configuration |
+
+Missing configuration fields are explicitly marked as `not_evaluated` instead of being incorrectly treated as secure.
+
+## 🧪 Testing & Code Quality
 
 ### Backend
 
 ```powershell
 cd backend
+
 pytest
 ruff check app tests
 ```
@@ -67,38 +161,41 @@ ruff check app tests
 
 ```powershell
 cd frontend
+
 npm test
 npm run lint
 npm run build
 ```
 
-## Bundled Demo Fixtures (`sample_data/`)
+## 📖 Documentation
 
-| Fixture | Format | Purpose |
-| --- | --- | --- |
-| `aws_sample.json` | JSON | Synthetic AWS snapshot triggering all rule families plus a `not_evaluated` resource |
-| `aws_hardened_v2.yaml` | YAML | Partially remediated snapshot ideal for Scan Comparison against `aws_sample.json` |
-| `azure_sample.json` | JSON | Azure Blob, NSG, Azure SQL, Service Principal, and Monitor snapshot |
-| `gcp_sample.json` | JSON | GCS, Firewall, GCE, and Audit Log snapshot |
-| `clean_sample.json` | JSON | Hardened baseline producing zero findings |
+Explore the technical documentation:
 
-## Documentation
+- [System Architecture](./docs/ARCHITECTURE.md)
+- [Security Model](./docs/SECURITY_MODEL.md)
+- [Detection Rules Catalogue](./docs/DETECTION_RULES.md)
+- [API Reference](./docs/API.md)
+- [2-Minute Demo Script](./docs/DEMO_SCRIPT.md)
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Security Model](docs/SECURITY_MODEL.md)
-- [Detection Rules Catalogue](docs/DETECTION_RULES.md)
-- [API Reference](docs/API.md)
-- [2-Minute Demo Script](docs/DEMO_SCRIPT.md)
+## 🔒 Security & Limitations
 
-## Pushing to GitHub (PowerShell)
+- Snapshot ingestion is the default audit mode.
+- Uploaded files are parsed as configuration data and are never executed.
+- Live cloud integrations are disabled by default.
+- CloudGuard does not guarantee complete security or regulatory compliance.
+- Audit results depend on the completeness and accuracy of the supplied configuration snapshots.
 
-```powershell
-git status
-git branch -M main
-git remote add origin https://github.com/apurvakesarkar46/cloudguard-audit-engine.git
-git push -u origin main
-```
+## 👨‍💻 Author
 
-## License
+**Apurva Kesarkar**
 
-MIT License — see [LICENSE](LICENSE).
+- [GitHub Profile](https://github.com/apurvakesarkar46)
+- [Linkedln](https://www.linkedin.com/in/apurva-kesarkar-8004a5422/)
+
+## 📄 License
+
+This project is licensed under the **MIT License**. See the [LICENSE](./LICENSE) file for details.
+
+---
+
+**CloudGuard Audit – Detect. Analyze. Secure.**
