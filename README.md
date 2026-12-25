@@ -2,7 +2,7 @@
 
 A defensive, deterministic, full-stack cloud configuration security audit engine built with **FastAPI**, **SQLAlchemy**, **React**, **TypeScript**, and **Vite**.
 
-> **Advisory Notice:** CloudGuard Audit is a security review aid. It does **not** guarantee security, compliance certification, or detection of every misconfiguration. Always verify findings with qualified engineers before making changes.
+
 
 ## Key Capabilities
 
