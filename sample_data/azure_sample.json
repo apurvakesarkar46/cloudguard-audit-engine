@@ -1,0 +1,73 @@
+{
+  "provider": "azure",
+  "account_id": "demo-azure-sub-001",
+  "metadata": {
+    "source": "demo_fixture",
+    "description": "Synthetic Azure configuration snapshot using provider resource aliases."
+  },
+  "resources": [
+    {
+      "resource_id": "/subscriptions/demo/storage/demoazureblobs",
+      "resource_type": "blob_container",
+      "name": "demoazureblobs",
+      "region": "centralindia",
+      "configuration": {
+        "public_access": true,
+        "anonymous_read": true,
+        "anonymous_write": false,
+        "encryption_at_rest": true,
+        "access_logging": false
+      }
+    },
+    {
+      "resource_id": "/subscriptions/demo/nsg/app-subnet-nsg",
+      "resource_type": "network_security_group",
+      "name": "app-subnet-nsg",
+      "region": "centralindia",
+      "configuration": {
+        "ingress_rules": [
+          {
+            "action": "allow",
+            "protocol": "tcp",
+            "from_port": 3389,
+            "to_port": 3389,
+            "source_cidrs": ["0.0.0.0/0"]
+          }
+        ],
+        "egress_rules": []
+      }
+    },
+    {
+      "resource_id": "/subscriptions/demo/sql/orders-sql-db",
+      "resource_type": "azure_sql",
+      "name": "orders-sql-db",
+      "region": "centralindia",
+      "configuration": {
+        "publicly_accessible": true,
+        "encryption_at_rest": true
+      }
+    },
+    {
+      "resource_id": "/subscriptions/demo/rbac/ci-sp",
+      "resource_type": "service_principal",
+      "name": "ci-deployment-sp",
+      "region": "global",
+      "configuration": {
+        "trusted_principals": ["everyone"],
+        "access_key_age_days": 180,
+        "is_privileged": true,
+        "attached": true,
+        "last_used_days_ago": 2
+      }
+    },
+    {
+      "resource_id": "/subscriptions/demo/monitor/diag-primary",
+      "resource_type": "monitor_diagnostic",
+      "name": "diag-primary",
+      "region": "centralindia",
+      "configuration": {
+        "enabled": true
+      }
+    }
+  ]
+}

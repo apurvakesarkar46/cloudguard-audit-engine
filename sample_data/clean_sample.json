@@ -1,0 +1,107 @@
+{
+  "provider": "aws",
+  "account_id": "demo-hardened-baseline",
+  "metadata": {
+    "source": "demo_fixture",
+    "description": "Hardened baseline configuration with zero expected findings."
+  },
+  "resources": [
+    {
+      "resource_id": "arn:aws:s3:::hardened-private-vault",
+      "resource_type": "storage_bucket",
+      "name": "hardened-private-vault",
+      "region": "ap-south-1",
+      "configuration": {
+        "public_access": false,
+        "anonymous_read": false,
+        "anonymous_write": false,
+        "encryption_at_rest": true,
+        "access_logging": true
+      }
+    },
+    {
+      "resource_id": "arn:aws:iam::demo:role/ReadOnlyAuditor",
+      "resource_type": "iam_role",
+      "name": "ReadOnlyAuditor",
+      "region": "global",
+      "configuration": {
+        "statements": [
+          {
+            "effect": "Allow",
+            "actions": ["s3:GetBucketPolicy", "ec2:DescribeSecurityGroups"],
+            "resources": ["arn:aws:s3:::hardened-private-vault"]
+          }
+        ],
+        "trusted_principals": ["arn:aws:iam::111122223333:role/SecuritySSO"],
+        "is_privileged": false,
+        "attached": true,
+        "last_used_days_ago": 1
+      }
+    },
+    {
+      "resource_id": "arn:aws:iam::demo:user/sec-admin",
+      "resource_type": "iam_user",
+      "name": "sec-admin",
+      "region": "global",
+      "configuration": {
+        "is_privileged": true,
+        "mfa_enabled": true,
+        "access_key_age_days": 20
+      }
+    },
+    {
+      "resource_id": "sg-hardened-app",
+      "resource_type": "network_rule",
+      "name": "hardened-app-sg",
+      "region": "ap-south-1",
+      "configuration": {
+        "ingress_rules": [
+          {
+            "action": "allow",
+            "protocol": "tcp",
+            "from_port": 443,
+            "to_port": 443,
+            "source_cidrs": ["10.10.0.0/16"]
+          }
+        ],
+        "egress_rules": [
+          {
+            "action": "allow",
+            "protocol": "tcp",
+            "from_port": 443,
+            "to_port": 443,
+            "destination_cidrs": ["10.10.0.0/16"]
+          }
+        ]
+      }
+    },
+    {
+      "resource_id": "db-hardened-01",
+      "resource_type": "database_instance",
+      "name": "hardened-postgres",
+      "region": "ap-south-1",
+      "configuration": {
+        "publicly_accessible": false,
+        "encryption_at_rest": true
+      }
+    },
+    {
+      "resource_id": "i-hardened-worker",
+      "resource_type": "compute_instance",
+      "name": "private-worker-01",
+      "region": "ap-south-1",
+      "configuration": {
+        "public_ip_assigned": false
+      }
+    },
+    {
+      "resource_id": "trail-hardened",
+      "resource_type": "logging_config",
+      "name": "org-cloudtrail-hardened",
+      "region": "ap-south-1",
+      "configuration": {
+        "enabled": true
+      }
+    }
+  ]
+}

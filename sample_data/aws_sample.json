@@ -1,0 +1,137 @@
+{
+  "provider": "aws",
+  "account_id": "demo-aws-account-001",
+  "metadata": {
+    "source": "demo_fixture",
+    "description": "Synthetic AWS snapshot containing intentional misconfigurations and one missing-field resource for demonstration."
+  },
+  "resources": [
+    {
+      "resource_id": "arn:aws:s3:::demo-public-assets-01",
+      "resource_type": "storage_bucket",
+      "name": "demo-public-assets-01",
+      "region": "ap-south-1",
+      "configuration": {
+        "public_access": true,
+        "anonymous_read": true,
+        "anonymous_write": true,
+        "encryption_at_rest": false,
+        "access_logging": false
+      }
+    },
+    {
+      "resource_id": "arn:aws:s3:::demo-partial-metadata-bucket",
+      "resource_type": "storage_bucket",
+      "name": "demo-partial-metadata-bucket",
+      "region": "ap-south-1",
+      "configuration": {
+        "public_access": false
+      }
+    },
+    {
+      "resource_id": "arn:aws:iam::demo:policy/LegacyFullAdmin",
+      "resource_type": "iam_policy",
+      "name": "LegacyFullAdmin",
+      "region": "global",
+      "configuration": {
+        "statements": [
+          {
+            "effect": "Allow",
+            "actions": ["*"],
+            "resources": ["*"]
+          }
+        ]
+      }
+    },
+    {
+      "resource_id": "arn:aws:iam::demo:role/CrossAccountDeployRole",
+      "resource_type": "iam_role",
+      "name": "CrossAccountDeployRole",
+      "region": "global",
+      "configuration": {
+        "trusted_principals": ["*"],
+        "is_privileged": true,
+        "attached": false,
+        "last_used_days_ago": 142
+      }
+    },
+    {
+      "resource_id": "arn:aws:iam::demo:user/ops-admin-legacy",
+      "resource_type": "iam_user",
+      "name": "ops-admin-legacy",
+      "region": "global",
+      "configuration": {
+        "is_privileged": true,
+        "mfa_enabled": false,
+        "access_key_age_days": 215
+      }
+    },
+    {
+      "resource_id": "sg-0a1b2c3d4e5f0001",
+      "resource_type": "network_rule",
+      "name": "web-and-db-legacy-sg",
+      "region": "ap-south-1",
+      "configuration": {
+        "ingress_rules": [
+          {
+            "action": "allow",
+            "protocol": "tcp",
+            "from_port": 22,
+            "to_port": 22,
+            "source_cidrs": ["0.0.0.0/0"]
+          },
+          {
+            "action": "allow",
+            "protocol": "tcp",
+            "from_port": 5432,
+            "to_port": 5432,
+            "source_cidrs": ["0.0.0.0/0"]
+          },
+          {
+            "action": "allow",
+            "protocol": "-1",
+            "from_port": 0,
+            "to_port": 65535,
+            "source_cidrs": ["::/0"]
+          }
+        ],
+        "egress_rules": [
+          {
+            "action": "allow",
+            "protocol": "-1",
+            "destination_cidrs": ["0.0.0.0/0"]
+          }
+        ]
+      }
+    },
+    {
+      "resource_id": "db-prod-orders-01",
+      "resource_type": "database_instance",
+      "name": "prod-orders-postgres",
+      "region": "ap-south-1",
+      "configuration": {
+        "publicly_accessible": true,
+        "encryption_at_rest": false
+      }
+    },
+    {
+      "resource_id": "i-0f9e8d7c6b5a0001",
+      "resource_type": "compute_instance",
+      "name": "bastion-temp-ec2",
+      "region": "ap-south-1",
+      "configuration": {
+        "public_ip_assigned": true,
+        "public_ip": "198.51.100.42"
+      }
+    },
+    {
+      "resource_id": "trail-org-primary",
+      "resource_type": "logging_config",
+      "name": "primary-cloudtrail",
+      "region": "ap-south-1",
+      "configuration": {
+        "enabled": false
+      }
+    }
+  ]
+}

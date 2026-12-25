@@ -1,0 +1,66 @@
+{
+  "provider": "gcp",
+  "account_id": "demo-gcp-project-001",
+  "metadata": {
+    "source": "demo_fixture",
+    "description": "Synthetic Google Cloud configuration snapshot."
+  },
+  "resources": [
+    {
+      "resource_id": "projects/demo/buckets/analytics-raw-exports",
+      "resource_type": "gcs_bucket",
+      "name": "analytics-raw-exports",
+      "region": "asia-south1",
+      "configuration": {
+        "public_access": true,
+        "anonymous_read": true,
+        "anonymous_write": false,
+        "encryption_at_rest": false,
+        "access_logging": false
+      }
+    },
+    {
+      "resource_id": "projects/demo/firewalls/allow-mysql-public",
+      "resource_type": "firewall_rule",
+      "name": "allow-mysql-public",
+      "region": "global",
+      "configuration": {
+        "ingress_rules": [
+          {
+            "action": "allow",
+            "protocol": "tcp",
+            "from_port": 3306,
+            "to_port": 3306,
+            "source_cidrs": ["0.0.0.0/0"]
+          }
+        ],
+        "egress_rules": [
+          {
+            "action": "allow",
+            "protocol": "all",
+            "destination_cidrs": ["0.0.0.0/0"]
+          }
+        ]
+      }
+    },
+    {
+      "resource_id": "projects/demo/instances/web-gateway-01",
+      "resource_type": "gce_instance",
+      "name": "web-gateway-01",
+      "region": "asia-south1",
+      "configuration": {
+        "public_ip_assigned": true,
+        "public_ip": "192.0.2.15"
+      }
+    },
+    {
+      "resource_id": "projects/demo/audit/org-sink",
+      "resource_type": "audit_log",
+      "name": "org-audit-sink",
+      "region": "global",
+      "configuration": {
+        "enabled": false
+      }
+    }
+  ]
+}

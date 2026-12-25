@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: cloudguard-backend
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-analyst@cloudguard.dev}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-CloudGuard!2026}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,http://localhost:8080}
+      DATABASE_URL: sqlite:///./data/cloudguard.db
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-5}
+      RETAIN_RAW_SNAPSHOT: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - cloudguard_data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    container_name: cloudguard-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+volumes:
+  cloudguard_data:

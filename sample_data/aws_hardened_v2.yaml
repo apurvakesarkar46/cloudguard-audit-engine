@@ -1,0 +1,109 @@
+provider: aws
+account_id: demo-aws-account-001
+metadata:
+  source: demo_fixture
+  description: Partially remediated AWS YAML snapshot (ideal for comparing against aws_sample.json).
+resources:
+  - resource_id: arn:aws:s3:::demo-public-assets-01
+    resource_type: storage_bucket
+    name: demo-public-assets-01
+    region: ap-south-1
+    configuration:
+      public_access: false
+      anonymous_read: false
+      anonymous_write: false
+      encryption_at_rest: true
+      access_logging: true
+
+  - resource_id: arn:aws:s3:::demo-partial-metadata-bucket
+    resource_type: storage_bucket
+    name: demo-partial-metadata-bucket
+    region: ap-south-1
+    configuration:
+      public_access: false
+      anonymous_read: false
+      anonymous_write: false
+      encryption_at_rest: true
+      access_logging: true
+
+  - resource_id: arn:aws:iam::demo:policy/LegacyFullAdmin
+    resource_type: iam_policy
+    name: LegacyFullAdmin
+    region: global
+    configuration:
+      statements:
+        - effect: Allow
+          actions:
+            - s3:GetObject
+          resources:
+            - arn:aws:s3:::demo-public-assets-01/*
+
+  - resource_id: arn:aws:iam::demo:role/CrossAccountDeployRole
+    resource_type: iam_role
+    name: CrossAccountDeployRole
+    region: global
+    configuration:
+      trusted_principals:
+        - arn:aws:iam::111122223333:root
+      is_privileged: true
+      attached: true
+      last_used_days_ago: 4
+
+  - resource_id: arn:aws:iam::demo:user/ops-admin-legacy
+    resource_type: iam_user
+    name: ops-admin-legacy
+    region: global
+    configuration:
+      is_privileged: true
+      mfa_enabled: true
+      access_key_age_days: 120
+
+  - resource_id: sg-0a1b2c3d4e5f0001
+    resource_type: network_rule
+    name: web-and-db-legacy-sg
+    region: ap-south-1
+    configuration:
+      ingress_rules:
+        - action: allow
+          protocol: tcp
+          from_port: 443
+          to_port: 443
+          source_cidrs:
+            - 0.0.0.0/0
+      egress_rules:
+        - action: allow
+          protocol: tcp
+          from_port: 443
+          to_port: 443
+          destination_cidrs:
+            - 10.0.0.0/8
+
+  - resource_id: db-prod-orders-01
+    resource_type: database_instance
+    name: prod-orders-postgres
+    region: ap-south-1
+    configuration:
+      publicly_accessible: false
+      encryption_at_rest: true
+
+  - resource_id: i-0f9e8d7c6b5a0001
+    resource_type: compute_instance
+    name: bastion-temp-ec2
+    region: ap-south-1
+    configuration:
+      public_ip_assigned: false
+
+  - resource_id: i-new-staging-api
+    resource_type: compute_instance
+    name: staging-api-temp
+    region: ap-south-1
+    configuration:
+      public_ip_assigned: true
+      public_ip: 203.0.113.25
+
+  - resource_id: trail-org-primary
+    resource_type: logging_config
+    name: primary-cloudtrail
+    region: ap-south-1
+    configuration:
+      enabled: true
